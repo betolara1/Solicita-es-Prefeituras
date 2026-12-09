@@ -12,8 +12,6 @@
 ![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
 
-**[🔗 Ver demonstração](https://prefeitura.final.jsatecsistemas.com.br)**
-
 > 🔒 **Código privado**: sistema desenvolvido para prefeituras. Este repositório apresenta o projeto (portal web e dois apps): problema, solução, arquitetura e telas. Posso demonstrar o código em entrevista.
 
 </div>
