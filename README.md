@@ -1,86 +1,103 @@
-# 🏛️ Portal do Cidadão & Gestão de Solicitações (e-Gov)
+<div align="center">
 
-> Uma plataforma completa de governo digital que conecta cidadãos aos serviços públicos, permitindo abertura de protocolos, georreferenciamento de problemas urbanos e gestão inteligente para secretarias.
+# 🏛️ Solicitações para Prefeituras
 
-**Link de Demonstração:** [prefeitura.final.jsatecsistemas.com.br](https://prefeitura.final.jsatecsistemas.com.br)
+### Portal e apps para o cidadão abrir pedidos de serviço público e a prefeitura encaminhar, acompanhar e mapear cada um
 
-![Visão Geral do Sistema](assets/screenshots/dashboard-estatisticas.png)
+![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![React Native](https://img.shields.io/badge/React_Native-Expo-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
 
-## 🎯 Objetivo e Problema
+**[🔗 Ver demonstração](https://prefeitura.final.jsatecsistemas.com.br)**
 
-### O Problema
-A gestão pública municipal frequentemente sofre com a fragmentação de canais de atendimento. Protocolos abertos via telefone, papel ou e-mail dificultam o rastreio, impedem a análise de dados geográficos das demandas e sobrecarregam as secretarias com processos manuais e repetitivos.
+> 🔒 **Código privado**: sistema desenvolvido para prefeituras. Este repositório apresenta o projeto (portal web e dois apps): problema, solução, arquitetura e telas. Posso demonstrar o código em entrevista.
 
-### O Objetivo
-Digitalizar a jornada do cidadão e do servidor público. O portal centraliza todas as demandas, automatiza o encaminhamento entre setores, fornece um mapa de calor das ocorrências para planejamento urbano e permite a criação de novos serviços de forma dinâmica, sem necessidade de novas implementações de código.
+</div>
 
-## 🏗️ Arquitetura do Sistema
+---
+
+## 📸 Telas
+
+| Painel com estatísticas | Mapa das solicitações |
+|---|---|
+| ![Estatísticas](assets/dashboard-estatisticas.png) | ![Mapa](assets/mapa-localizacao.png) |
+
+| Nova solicitação | Encaminhamento entre setores |
+|---|---|
+| ![Solicitação](assets/cadastro_solicitacao.png) | ![Encaminhamento](assets/encaminhamento.png) |
+
+<details>
+<summary>Administração: secretarias, funcionários, campos dinâmicos e logs</summary>
+
+| | |
+|---|---|
+| ![Secretarias](assets/cadastro-secretarias-setores.png) | ![Associação](assets/associacao-setores-funcionarios.png) |
+| ![Campos dinâmicos](assets/cadastro_tabela_sql.png) | ![Funcionários](assets/funcionarios.png) |
+| ![Painel](assets/dashboard.png) | ![Logs](assets/logs.png) |
+
+</details>
+
+---
+
+## 🎯 Problema
+
+Pedidos como poda de árvore, buraco na rua ou iluminação chegavam à prefeitura por telefone, papel ou e-mail. Era difícil saber em que setor cada pedido estava, o cidadão não tinha como acompanhar e não havia visão de onde os problemas se concentravam.
+
+## 💡 Solução
+
+Três aplicações sobre o mesmo banco:
+
+- **Portal web:** o cidadão escolhe o serviço, descreve o problema, anexa **fotos e documentos**, marca o local no mapa e recebe um **protocolo** para acompanhar.
+- **App do cidadão (React Native):** o mesmo fluxo no celular, com câmera, galeria e consulta das próprias solicitações.
+- **App do funcionário (React Native):** consulta e resposta dos encaminhamentos do seu setor.
+
+Na administração, a prefeitura cadastra **secretarias e setores**, associa funcionários, **encaminha** pedidos entre setores, vê tudo num **mapa** e em gráficos e consulta o **log** de cada ação.
+
+O ponto central é o **formulário dinâmico**: cada serviço pode ter campos próprios (ex.: "profundidade do buraco"), criados pela tela de administração. O sistema cria e altera as tabelas do banco sozinho, sem precisar de programador para cada serviço novo.
+
+---
+
+## 🏗️ Arquitetura
 
 ```mermaid
 graph TD
-    A[Cidadão / Browser] <-->|HTTPS| B(Web Server - PHP 7.4)
-    B <--> C{Engine de Form. Dinâmicos}
-    C <--> D[(MySQL - Dynamic Schema)]
-    B <--> E[Google Maps / Leaflet API]
-    
-    F[Servidor Público / Admin] <-->|Management UI| B
-    B -->|Logs & Auditoria| G[Security Layer]
+    C1["🧑 Cidadão<br/>portal web"] --> W["Portal PHP"]
+    C2["📱 App do cidadão<br/>React Native"] -->|"REST + token"| API["API PHP"]
+    F["📱 App do funcionário<br/>React Native"] -->|"REST + token"| API
+    ADM["🏛️ Prefeitura<br/>administração"] --> W
+    W <--> DB[("MySQL<br/>tabelas por serviço")]
+    API <--> DB
+    API <--> R[("Redis<br/>cache")]
+    W --> M["Leaflet<br/>mapa"]
+    W --> V["ViaCEP"]
 ```
 
-O diferencial técnico deste projeto é a sua **Engine DDL Automática**, que permite ao administrador gerenciar o esquema do banco de dados através de uma interface visual.
+### Decisões técnicas
 
-## 🛠️ Tecnologias Utilizadas
-
-**Backend & Banco de Dados**
-* ![PHP](https://img.shields.io/badge/PHP-7.4%2B-777BB4?style=flat&logo=php&logoColor=white) **PHP Nativo:** Arquitetura procedural/MVC otimizada.
-* ![MySQL](https://img.shields.io/badge/MySQL-00000F?style=flat&logo=mysql&logoColor=white) **MySQL:** Gestão de schemas dinâmicos via `DDL`.
-
-**Frontend & Mapas**
-* ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-563D7C?style=flat&logo=bootstrap&logoColor=white) **Bootstrap 5.**
-* 🗺️ **Leaflet.js:** Renderização de mapas e clusterização de marcadores.
-* 📈 **Chart.js:** Dashboards analíticos.
-
-## 🚀 Como Executar
-
-### Desenvolvimento Local
-1. Clone o repositório.
-2. Configure um servidor Apache com PHP 7.4.
-3. Importe os arquivos SQL base para o MySQL.
-4. Ajuste as credenciais no arquivo `conexao.php`.
-
-## 📡 Exemplos de API (Exemplos de Payload)
-
-### Criar Novo Campo Dinâmico
-**Request:** `POST /admin/api/create-field`
-```json
-{
-  "tabela": "solicitacao_tapa_buraco",
-  "nome_campo": "profundidade_estimada",
-  "tipo": "ENUM",
-  "opcoes": ["raso", "medio", "critico"]
-}
-```
-
-**Response:**
-```json
-{
-  "status": "success",
-  "query": "ALTER TABLE solicitacao_tapa_buraco ADD profundidade_estimada ENUM('raso', 'medio', 'critico')"
-}
-```
-
-## 📸 Interface do Sistema
-
-| Portal do Cidadão | Mapa de Georreferenciamento |
-|:---:|:---:|
-| ![Portal](assets/screenshots/dashboard-estatisticas.png) | ![Mapa](assets/screenshots/mapa-localizacao.png) |
-
-| Gestão de Tabelas SQL | Dashboards |
-|:---:|:---:|
-| ![DB](assets/screenshots/cadastro_tabela_sql.png) | ![Dashboard](assets/screenshots/dashboard.png) |
-
-
+- **Tabelas criadas pela interface:** a tela de campos dinâmicos gera `CREATE TABLE` e `ALTER TABLE` para cada serviço.
+- **Uma API para os dois apps**, com login por token, upload de imagens e cache em Redis para dados que mudam pouco (serviços, secretarias, cores da prefeitura).
+- **Identidade visual por prefeitura:** cores e dados vêm da API, então o mesmo app atende mais de uma cidade.
+- **Log de auditoria** das ações de usuários e funcionários.
 
 ---
-**Nota:** Este repositório é um portfólio arquitetural. O código-fonte completo é privado para proteção de IP.
 
+## 🛠️ Stack
+
+| Categoria | Tecnologia |
+|---|---|
+| Portal | PHP · MySQL · jQuery · Bootstrap · Chart.js · Leaflet |
+| Apps | React Native · Expo · TypeScript · React Navigation · Axios |
+| API | PHP · Redis |
+| Integrações | ViaCEP · câmera e galeria (Expo Image Picker) |
+
+---
+
+<div align="center">
+
+Desenvolvido por **Roberto Kantovitz Lara** · [LinkedIn](https://www.linkedin.com/in/robertokantovitzlara) · [GitHub](https://github.com/betolara1)
+
+</div>
